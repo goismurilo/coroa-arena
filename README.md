@@ -1,18 +1,54 @@
-# Hackathon de Jogos no Navegador
+# Tampa do Boteco
 
-Este repositório reúne as regras do evento, o material de apoio e uma base executável de referência para iniciar jogos multiplayer competitivos no navegador.
+Partida multiplayer 3D no navegador, tema de boteco: fique na **tampa de garrafa** no centro da mesa para pontuar. A mesa gira. Vence quem tiver mais pontos em 3 minutos. O ranking da rodada aparece ao vivo.
 
-## Comece por aqui
+O primeiro a entrar é o **dono da mesa**: só ele começa e só ele manda a próxima rodada. Se ele sair, o próximo assume.
 
-1. Leia as [regras e o formato](docs/01-formato-e-regras.md).
-2. Preencha a [especificação do seu jogo](docs/04-template-spec-do-jogo.md).
-3. Consulte as [opções de bibliotecas](docs/03-bibliotecas.md).
-4. Siga a [base Docker](docs/05-base-docker.md) para iniciar o projeto.
+## Como subir
 
-## Objetivo
+Com Docker e Docker Compose instalados:
 
-Até as 17:40, entregue uma partida multiplayer competitiva, curta e jogável. O desafio é transformar uma ideia em uma especificação objetiva e usá-la para orientar o desenvolvimento com IA.
+```bash
+docker compose up --build
+```
 
-## Liberdade tecnológica
+Não use `-d` na primeira execução. No terminal, o serviço `tunnel` mostra uma caixa com o título **URL PÚBLICA DO JOGO** (`*.trycloudflare.com`). Esse é o **único** endereço que os jogadores devem abrir. Não exponha portas da máquina.
 
-Cada participante escolhe sua linguagem, framework e biblioteca. A implementação JavaScript com Socket.IO existente neste repositório é somente uma referência que já funciona; ela pode ser adaptada, substituída por outra linguagem ou ignorada.
+Se o Compose já estiver rodando em segundo plano:
+
+```bash
+docker compose logs -f tunnel
+```
+
+## Como jogar
+
+- **Jogadores:** 2 a 5 (a sala aceita até 8)
+- **Objetivo:** permanecer na tampa vermelha no centro da mesa
+- **Vitória:** maior pontuação quando o timer zera
+- **Início / reinício:** o dono clica **Começar a rodada** ou **Mandar pra mesa de novo**
+
+### Controles
+
+| Ação | Teclado | Toque |
+| --- | --- | --- |
+| Mover | WASD ou setas | Pad na tela |
+| Dash (empurra rivais) | Espaço | Botão Dash |
+| Tiro de rolha | F (com o item) | Botão Tiro |
+| Nome | campo no canto superior | mesmo campo |
+
+Cair da mesa devolve o jogador na borda, sem pontuar por 1 segundo.
+
+### Itens do bar
+
+Aparecem aleatoriamente na mesa (no máximo 2). Pegue andando por cima; o efeito dura 6 segundos:
+
+- **Cerveja** — anda mais rápido
+- **Cigarro** — fumaça: rivais perto ficam lentos
+- **Cachaça** — o dash deixa o alvo bêbado (controles invertidos por 3s)
+- **Rolha** — F atira uma rolha que empurra o adversário longe
+
+## Stack
+
+Three.js (arquivo local em `public/vendor`) + Express + Socket.IO. Porta interna: **8080**. Health check: `GET /health`.
+
+Regras e material do hackathon estão em [`docs/01-formato-e-regras.md`](docs/01-formato-e-regras.md). Spec do jogo: [`docs/04-template-spec-do-jogo.md`](docs/04-template-spec-do-jogo.md).
